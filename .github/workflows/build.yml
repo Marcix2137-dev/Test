@@ -1,0 +1,45 @@
+name: Build Unsigned IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup XcodeGen & Build
+        run: |
+          brew install xcodegen
+          cat << 'EOF' > project.yml
+          name: ProstyLicznik
+          options:
+            bundleIdPrefix: com.twojanazwa
+          targets:
+            ProstyLicznik:
+              type: application
+              platform: iOS
+              deploymentTarget: "16.0"
+              sources:
+                - ContentView.swift
+                - LicznikApp.swift
+          EOF
+          xcodegen generate
+          xcodebuild -project ProstyLicznik.xcodeproj \
+            -scheme ProstyLicznik \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY=""
+          mkdir -p Payload
+          cp -r build/Build/Products/Release-iphoneos/ProstyLicznik.app Payload/
+          zip -r ProstyLicznik.ipa Payload
+
+      - name: Upload IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: ProstyLicznik-IPA
+          path: ProstyLicznik.ipa
