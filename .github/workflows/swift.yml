@@ -18,14 +18,28 @@ jobs:
           name: ProstyLicznik
           options:
             bundleIdPrefix: com.marcix.licznik
+            deploymentTarget:
+              iOS: "16.0"
           targets:
             ProstyLicznik:
               type: application
               platform: iOS
-              deploymentTarget: "16.0"
               sources:
                 - ContentView.swift
                 - LicznikApp.swift
+              info:
+                path: Info.plist
+                properties:
+                  CFBundleDisplayName: ProstyLicznik
+                  CFBundleShortVersionString: "1.0"
+                  CFBundleVersion: "1"
+                  UILaunchScreen: {}
+              settings:
+                base:
+                  CODE_SIGN_IDENTITY: ""
+                  CODE_SIGNING_REQUIRED: "NO"
+                  CODE_SIGNING_ALLOWED: "NO"
+                  DEVELOPMENT_TEAM: ""
           EOF
           xcodegen generate
           xcodebuild -project ProstyLicznik.xcodeproj \
@@ -35,7 +49,8 @@ jobs:
             -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO \
             CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGNING_IDENTITY=""
+            CODE_SIGNING_IDENTITY="" \
+            ONLY_ACTIVE_ARCH=NO
           mkdir -p Payload
           cp -r build/Build/Products/Release-iphoneos/ProstyLicznik.app Payload/
           zip -r ProstyLicznik.ipa Payload
